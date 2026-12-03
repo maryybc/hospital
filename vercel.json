@@ -18,6 +18,14 @@
       "destination": "/api/pacientes/triagem.js"
     },
     {
+      "source": "/chamar-tv",
+      "destination": "/api/chamada-tv.js"
+    },
+    {
+      "source": "/chamada-tv",
+      "destination": "/api/chamada-tv.js"
+    },
+    {
       "source": "/triagens",
       "destination": "/api/index.js"
     },

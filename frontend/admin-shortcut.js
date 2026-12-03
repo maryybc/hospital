@@ -49,4 +49,22 @@
             );
         }
     }, true);
+
+    // Na triagem, selecionar um paciente também o chama na tela da TV.
+    if (window.location.pathname.toLowerCase().endsWith("/triagem.html")) {
+        const selecionarOriginal = window.selecionarPaciente;
+
+        if (typeof selecionarOriginal === "function") {
+            window.selecionarPaciente = paciente => {
+                selecionarOriginal(paciente);
+                const botaoTemporario = { disabled: false, textContent: "" };
+                void window.chamarNaTV(paciente, botaoTemporario);
+            };
+        }
+
+        // Mantém a fila atualizada mesmo se a página de triagem já estiver aberta.
+        if (typeof window.carregarPacientes === "function") {
+            window.setInterval(window.carregarPacientes, 5000);
+        }
+    }
 })();
