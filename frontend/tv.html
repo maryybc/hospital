@@ -143,14 +143,46 @@ body {
   font-weight: bold;
 }
 
+/* BOTÃO SAIR */
+
+#btn-sair {
+  position: fixed;
+  top: 12px;
+  right: 15px;
+  z-index: 99999;
+  background: #8b1a1a;
+  color: white;
+  border: 2px solid white;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 3px 8px #0005;
+}
+
+#btn-sair:hover {
+  background: #c62828;
+}
+
+/* ANIMAÇÃO */
+
 @keyframes flash {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: .45; transform: scale(.98); }
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: .45;
+    transform: scale(.98);
+  }
 }
 
 .flash {
   animation: flash .5s ease 3;
 }
+
+/* RESPONSIVIDADE */
 
 @media (max-width: 600px) {
   .tv-container {
@@ -178,52 +210,100 @@ body {
   .patient-message {
     margin-top: 12px;
   }
+
+  #btn-sair {
+    top: 5px;
+    right: 5px;
+    padding: 7px 11px;
+    font-size: 11px;
+  }
 }
 </style>
 </head>
 
 <body>
+
+<!-- BOTÃO SAIR -->
+<button id="btn-sair" onclick="sairSistema()">
+  ✖ SAIR
+</button>
+
 <main class="tv-container">
 
   <section class="left-panel">
+
     <div class="box local-box">
       <div class="box-title">LOCAL DE CHAMADA</div>
       <div class="local-number" id="local-numero">--</div>
-      <div class="local-type" id="local-tipo">AGUARDANDO CHAMADA</div>
+      <div class="local-type" id="local-tipo">
+        AGUARDANDO CHAMADA
+      </div>
     </div>
 
     <div class="box history-box">
       <div class="box-title">ÚLTIMAS CHAMADAS</div>
+
       <ul id="history-list">
         <li>Nenhuma chamada ainda</li>
       </ul>
     </div>
+
   </section>
 
   <section class="right-panel">
+
     <div class="box patient-box" id="patient-box">
-      <div class="box-title">🏥 PACIENTE CHAMADO</div>
-      <div class="patient-name" id="patient-nome">AGUARDANDO...</div>
+
+      <div class="box-title">
+        🏥 PACIENTE CHAMADO
+      </div>
+
+      <div class="patient-name" id="patient-nome">
+        AGUARDANDO...
+      </div>
+
       <div class="patient-message" id="patient-message">
         Aguarde sua chamada.
       </div>
+
     </div>
 
     <div class="box logo-box">
-      <div class="logo-text">🏥 Sistema Hospitalar</div>
+      <div class="logo-text">
+        🏥 Sistema Hospitalar
+      </div>
     </div>
+
   </section>
 
 </main>
 
 <script>
+
+// ENDEREÇO DA API
 const API = window.location.origin;
 
 let ultimaChamadaId = null;
 let historico = [];
 
+// FUNÇÃO PARA SAIR
+function sairSistema() {
+
+  const confirmar = confirm(
+    "Deseja realmente sair da tela de chamadas?"
+  );
+
+  if (confirmar) {
+    window.location.href = "/login.html";
+  }
+
+}
+
+// ATUALIZAR CHAMADAS
 async function atualizar() {
+
   try {
+
     const resposta = await fetch(`${API}/chamada-tv`, {
       cache: "no-store"
     });
@@ -233,37 +313,57 @@ async function atualizar() {
     }
 
     const dados = await resposta.json();
-    const chamada = dados.chamadaTV ?? dados.chamada ?? dados;
+
+    const chamada =
+      dados.chamadaTV ??
+      dados.chamada ??
+      dados;
 
     if (!chamada || !chamada.nome) {
+
       document.getElementById("patient-nome").textContent =
         "AGUARDANDO...";
-      document.getElementById("local-numero").textContent = "--";
+
+      document.getElementById("local-numero").textContent =
+        "--";
+
       document.getElementById("local-tipo").textContent =
         "AGUARDANDO CHAMADA";
+
       document.getElementById("patient-message").textContent =
         "Aguarde sua chamada.";
+
       return;
     }
 
     const id = String(
-      chamada.id ?? chamada.data ??
+      chamada.id ??
+      chamada.data ??
       `${chamada.nome}|${chamada.sala || ""}`
     );
 
-    if (id === String(ultimaChamadaId)) return;
+    if (id === String(ultimaChamadaId)) {
+      return;
+    }
 
     ultimaChamadaId = id;
 
+    // ATUALIZAR PACIENTE
     document.getElementById("patient-nome").textContent =
       chamada.nome;
+
     document.getElementById("local-numero").textContent =
       chamada.numeroSala || chamada.numero || "➡️";
+
     document.getElementById("local-tipo").textContent =
       chamada.sala || "Sala de Triagem";
-    document.getElementById("patient-message").textContent =
-      `Por favor, dirija-se à ${chamada.sala || "Sala de Triagem"}.`;
 
+    document.getElementById("patient-message").textContent =
+      `Por favor, dirija-se à ${
+        chamada.sala || "Sala de Triagem"
+      }.`;
+
+    // ATUALIZAR HISTÓRICO
     historico.unshift({
       nome: chamada.nome,
       sala: chamada.sala || "Sala de Triagem"
@@ -272,27 +372,50 @@ async function atualizar() {
     historico = historico.slice(0, 4);
 
     const lista = document.getElementById("history-list");
+
     lista.innerHTML = "";
 
     historico.forEach(item => {
+
       const li = document.createElement("li");
-      li.textContent = `${item.nome} — ${item.sala}`;
+
+      li.textContent =
+        `${item.nome} — ${item.sala}`;
+
       lista.appendChild(li);
+
     });
 
+    // ANIMAÇÃO DA NOVA CHAMADA
     const painel = document.getElementById("patient-box");
+
     painel.classList.remove("flash");
+
     void painel.offsetWidth;
+
     painel.classList.add("flash");
 
   } catch (erro) {
-    console.error("Erro ao buscar chamada:", erro);
+
+    console.error(
+      "Erro ao buscar chamada:",
+      erro
+    );
+
   }
+
 }
 
+// INICIAR SISTEMA
 atualizar();
+
+// ATUALIZAÇÃO AUTOMÁTICA A CADA 2 SEGUNDOS
 setInterval(atualizar, 2000);
+
 </script>
+
+<!-- ATALHO ADMINISTRATIVO -->
 <script src="admin-shortcut.js"></script>
+
 </body>
 </html>
